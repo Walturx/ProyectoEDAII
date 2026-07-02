@@ -18,7 +18,7 @@ private:
 public:
     Transaccion()
     {
-        id = ""; 
+        id = "";
     }
 
     Transaccion(string ID, string CO, string CL, string T, double M, string F, string H, string E)
@@ -85,14 +85,14 @@ public:
         tam = t;
         Table = new Tupla[tam];
     }
-    
+
     ~HashTable()
     {
         delete[] Table;
     }
 
     void insertar(Transaccion T) {
-        string ID = T.getId(); 
+        string ID = T.getId();
         if (buscar(ID)) {
             cout << "Error. No se pudo insertar la transaccion por ID duplicado" << endl;
             return;
@@ -102,7 +102,7 @@ public:
         int intentos = 0;
 
         while (Table[pos].ocupado && intentos < tam) {
-            pos = (pos + 1) % tam; 
+            pos = (pos + 1) % tam;
             intentos++;
         }
 
@@ -500,7 +500,7 @@ private:
         if (padre == nullptr) raiz = hijo;
         else if (z == padre->izquierda) padre->izquierda = hijo;
         else padre->derecha = hijo;
-        
+
         if (hijo != nullptr) hijo->padre = padre;
 
         delete z;
@@ -510,13 +510,13 @@ private:
     void rangoFechas(Node *nodo, string inicio, string fin, int &cant)
     {
         if (nodo == nullptr) return;
-        
+
         string fechaNodo = nodo->data.getFecha();
 
         if (fechaNodo >= inicio) {
             rangoFechas(nodo->izquierda, inicio, fin, cant);
         }
-        
+
         if (fechaNodo >= inicio && fechaNodo <= fin) {
             nodo->data.imprimir();
             cout << "-----------------------" << endl;
@@ -565,6 +565,16 @@ public:
         Node *nodo = buscarPorID(raiz, ID);
         if (nodo == nullptr) return;
         eliminarNodo(nodo);
+        cout<< "Transacción eliminada del árbol"<<endl;
+    }
+
+    void ActualizarEstadoPorID(string ID, string actu) {
+        Node* nodo = buscarPorID(raiz, ID);
+        if(nodo==nullptr){
+            cout<<"No se encontro en el arbol" << endl;
+            return;
+        }
+        nodo->data.setEstado(actu);
     }
 };
 
@@ -583,7 +593,7 @@ void cargarCSV(string archivo, HashTable &hash, RedBlackTree &arbol)
         if (linea.empty()) continue;
         stringstream ss(linea);
         string id, cuenta, cliente, tipo, montoStr, fecha, hora, estado;
-        
+
         getline(ss, id, ',');
         getline(ss, cuenta, ',');
         getline(ss, cliente, ',');
@@ -592,7 +602,7 @@ void cargarCSV(string archivo, HashTable &hash, RedBlackTree &arbol)
         getline(ss, fecha, ',');
         getline(ss, hora, ',');
         getline(ss, estado);
-        
+
         if (!estado.empty() && estado[0] == ' ') estado = estado.substr(1);
         if (!estado.empty() && estado[estado.length()-1] == '\r') estado = estado.substr(0, estado.length()-1);
 
@@ -607,7 +617,7 @@ void cargarCSV(string archivo, HashTable &hash, RedBlackTree &arbol)
 
 int main()
 {
-    HashTable hash(20011); 
+    HashTable hash(20011);
     RedBlackTree arbol;
     int opcion;
 
@@ -619,7 +629,7 @@ int main()
         cout << "3. Buscar por ID (Hash)" << endl;
         cout << "4. Mostrar ordenado por fecha/hora (Arbol Inorden)" << endl;
         cout << "5. Consulta por rango de fechas (Arbol Poda)" << endl;
-        cout << "6. Actualizar estado (Hash)" << endl;
+        cout << "6. Actualizar estado (Hash y Arbol)" << endl;
         cout << "7. Eliminar transaccion (Hash y Arbol)" << endl;
         cout << "8. Estadisticas generales" << endl;
         cout << "0. Salir" << endl;
@@ -646,7 +656,7 @@ int main()
             cout << "Fecha (YYYY-MM-DD): "; cin >> fecha;
             cout << "Hora (HH:MM:SS): "; cin >> hora;
             cout << "Estado: "; cin >> estado;
-            
+
             Transaccion t(id, cuenta, cliente, tipo, monto, fecha, hora, estado);
             hash.insertar(t);
             arbol.insertar(t);
@@ -677,6 +687,7 @@ int main()
             cout << "ID de la transaccion: "; cin >> id;
             cout << "Nuevo estado: "; cin >> estado;
             hash.actualizarEstado(id, estado);
+            arbol.ActualizarEstadoPorID(id,estado);
         }
         else if (opcion == 7)
         {
